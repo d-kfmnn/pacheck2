@@ -134,7 +134,7 @@ static void enlarge_mstack() {
   size_t new_size_mstack = size_mstack ? 2*size_mstack : 1;
 
   Monomial** newArr = new Monomial*[new_size_mstack];
-  memcpy( newArr, mstack, size_mstack * sizeof(Monomial*));
+  if (size_mstack) memcpy(newArr, mstack, size_mstack * sizeof(Monomial*));
   delete [] mstack;
   mstack = newArr;
   size_mstack = new_size_mstack;
@@ -175,7 +175,8 @@ static int cmp_monomials_for_qsort (const void * p, const void * q) {
   Monomial * b = *(Monomial **) q;
   if(a->get_term() && b->get_term()) return -1*(a->get_term()->cmp(b->get_term()));
   else if (a->get_term()) return -1;
-  else return 1;
+  else if (b->get_term()) return 1;
+  else return 0;
 }
 
 /*------------------------------------------------------------------------*/
@@ -197,12 +198,12 @@ static void merge_monomials () {
     Monomial * b = mstack[j];
     if (mpz_sgn(b->coeff) == 0) {
       deallocate_monomial(b);
-      i--;
     } else if (a && a->get_term() == b->get_term()) {
       mpz_add(tmp_gmp, a->coeff, b->coeff);
       deallocate_monomial(b);
       if (mpz_sgn(tmp_gmp) != 0) {
-        Monomial * c = new Monomial(tmp_gmp, a->get_term()->copy());
+        Term * t = a->get_term() ? a->get_term()->copy() : 0;
+        Monomial * c = new Monomial(tmp_gmp, t);
         deallocate_monomial(a);
         mstack[i-1] = c;
         a = c;

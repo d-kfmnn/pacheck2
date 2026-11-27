@@ -197,7 +197,7 @@ static void enlarge_var_list() {
   size_t new_size_var_list = size_var_list ? 2*size_var_list : 1;
 
   const Var ** newArr = new const Var*[new_size_var_list];
-  memcpy( newArr, var_list, size_var_list * sizeof(Var*));
+  if (size_var_list) memcpy(newArr, var_list, size_var_list * sizeof(Var*));
   delete [] var_list;
   var_list = newArr;
   size_var_list = new_size_var_list;
